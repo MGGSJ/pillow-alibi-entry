@@ -17,6 +17,8 @@ def check_statement(text: str) -> str:
         raise ValueError("statement must be 1-160 characters")
     if text != text.strip() or "\n" in text:
         raise ValueError("statement must be a single trimmed line")
+    if "http" in text or "www." in text:
+        raise ValueError("the pillow does not cite links in court")
     return text
 
 
