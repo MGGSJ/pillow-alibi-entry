@@ -1,29 +1,37 @@
-"""The Pillow's Alibi: One Funny Line entry.
+"""Pillow alibi entry: the pillow testifies in its own defence.
 
-Writes the entry line to /output/entry.txt, as required by the
-competition harness (program/v1).
+The harness reads one English line (160 characters at most) from
+/output/entry.txt, so this program puts the pillow's statement there.
 """
-import os
+from pathlib import Path
 
-LINE = "I held his head hostage for warmth, Your Honor; the alarm clock started it by screaming before sunrise."
-
-
-def write_entry(path: str) -> None:
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+TESTIMONY = (
+    "I held his head hostage for warmth, Your Honor; "
+    "the alarm clock started it by screaming before sunrise."
+)
 
 
-def main() -> None:
-    assert LINE.strip() == LINE and "\n" not in LINE
-    assert "http" not in LINE and "www." not in LINE
-    assert 1 <= len(LINE) <= 160
-    try:
-        os.makedirs("/output", exist_ok=True)
-        write_entry("/output/entry.txt")
-    except OSError:
-        os.makedirs("output", exist_ok=True)
-        write_entry(os.path.join("output", "entry.txt"))
+def check_statement(text: str) -> str:
+    """Return the statement once it fits the competition gate."""
+    if not 1 <= len(text) <= 160:
+        raise ValueError("statement must be 1-160 characters")
+    if text != text.strip() or "\n" in text:
+        raise ValueError("statement must be a single trimmed line")
+    return text
+
+
+def deliver(text: str) -> Path:
+    """Write to /output when the sandbox allows it, else ./output."""
+    for folder in (Path("/output"), Path("output")):
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            target = folder / "entry.txt"
+            target.write_text(text + "\n", encoding="utf-8")
+            return target
+        except OSError:
+            continue
+    raise OSError("no writable output folder")
 
 
 if __name__ == "__main__":
-    main()
+    deliver(check_statement(TESTIMONY))
